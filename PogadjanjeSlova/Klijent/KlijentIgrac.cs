@@ -1,6 +1,6 @@
 ﻿namespace Klijent
 {
-    // Piše: Luka
+   
     // Prijava igrača, petlja sa Select i slanje pokušaja.
     class KlijentIgrac
     {

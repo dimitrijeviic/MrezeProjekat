@@ -2,7 +2,7 @@
 
 namespace Server
 {
-    // Piše: Ivan
+    
     // TCP prijava igrača i početak igre.
     static class Prijava
     {

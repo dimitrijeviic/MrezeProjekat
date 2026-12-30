@@ -2,7 +2,7 @@
 
 namespace Zajednicko
 {
-    // Piše: Ivan
+   
     // Podaci koje igrač šalje serveru pri prijavi preko TCP-a.
     [Serializable]
     public class Igrac

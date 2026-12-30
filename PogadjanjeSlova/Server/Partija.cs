@@ -5,7 +5,7 @@ using Zajednicko;
 
 namespace Server
 {
-    // Pišu: zajedno. Dogovorite se prije izmjene ovog fajla.
+    
     // Podaci o igri koje dijele svi fajlovi na serveru.
     class Partija
     {

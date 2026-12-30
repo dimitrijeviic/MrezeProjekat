@@ -1,6 +1,6 @@
 ﻿namespace Klijent
 {
-    // Piše: Luka
+   
     // Ispis stanja igre i završne tabele.
     static class Prikaz
     {

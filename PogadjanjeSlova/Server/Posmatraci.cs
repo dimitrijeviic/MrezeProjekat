@@ -1,6 +1,6 @@
 ﻿namespace Server
 {
-    // Piše: Ivan
+    
     // Prijava posmatrača i bodovi podrške.
     static class Posmatraci
     {

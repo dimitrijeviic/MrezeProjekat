@@ -1,6 +1,6 @@
 ﻿namespace Zajednicko
 {
-    // Piše: Ivan
+   
     // Pretvara objekat u bajtove i nazad, kao u Vježbi 7.
     public static class Serijalizacija
     {

@@ -2,7 +2,7 @@
 
 namespace Server
 {
-    // Piše: Ivan
+   
     // Parametri igre, utičnice i glavna petlja sa Select.
     class Program
     {

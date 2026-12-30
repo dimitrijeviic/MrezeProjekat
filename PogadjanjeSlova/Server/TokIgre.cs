@@ -1,6 +1,6 @@
 ﻿namespace Server
 {
-    // Piše: Luka, poziva Ivan iz petlje servera
+    
     // Obrada pokušaja i slanje novog stanja svima.
     static class TokIgre
     {

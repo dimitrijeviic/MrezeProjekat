@@ -1,6 +1,6 @@
 ﻿namespace Server
 {
-    // Piše: Luka, poziva Ivan iz petlje servera
+    
     // Uslovi za kraj, pobjednik i završna tabela.
     static class KrajIgre
     {

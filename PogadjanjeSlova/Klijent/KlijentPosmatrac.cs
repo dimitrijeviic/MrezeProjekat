@@ -1,6 +1,6 @@
 ﻿namespace Klijent
 {
-    // Piše: Ivan
+    
     // Praćenje igre i slanje podrške.
     class KlijentPosmatrac
     {
