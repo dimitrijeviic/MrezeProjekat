@@ -2,11 +2,14 @@
 
 namespace Zajednicko
 {
-   
+
     // Podaci koje igrač šalje serveru pri prijavi preko TCP-a.
     [Serializable]
     public class Igrac
     {
-        // TODO (Faza 1): polja iz teme i UDP port igrača
+        public string Ime { get; set; }
+        public string KorisnickoIme { get; set; }
+        public string TipPrijave { get; set; }
+        public int Port { get; set; }
     }
 }
