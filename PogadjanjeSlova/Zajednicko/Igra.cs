@@ -1,12 +1,17 @@
-﻿using System;
+﻿
+using System;
 
 namespace Zajednicko
 {
-    // Piše: Luka
     // Parametri igre koje server šalje igraču preko TCP-a.
     [Serializable]
     public class Igra
     {
-        // TODO (Faza 1): polja iz teme i UdpPort
+        public string ImePrvog { get; set; }
+        public string ImeDrugog { get; set; }
+        public int Trajanje { get; set; }                
+        public int DuzinaRijeci { get; set; }
+        public int BrojDozvoljenihGresaka { get; set; }
+        public int UdpPort { get; set; }                 
     }
 }
