@@ -9,6 +9,7 @@ namespace Server
     // Podaci o igri koje dijele svi fajlovi na serveru.
     class Partija
     {
+        public int BrojIgraca { get; set; }
         public Igra Parametri { get; set; }
         public LogikaIgre Logika { get; set; }          // null dok igra ne počne
         public Socket Udp { get; set; }
