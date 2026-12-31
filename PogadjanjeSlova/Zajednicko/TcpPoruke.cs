@@ -7,6 +7,8 @@ namespace Zajednicko
     
     public static class TcpPoruke
     {
+        public const int Port = 15001;
+
         // Šalje objekat: prvo 4 bajta dužine, pa sam objekat.
         public static void Posalji(Socket socket, object objekat)
         {
@@ -58,7 +60,7 @@ namespace Zajednicko
                 int bytesReceived = socket.Receive(buffer, primljeno, broj - primljeno, SocketFlags.None);
                 if (bytesReceived == 0)
                 {
-                    return null;       // veza je zatvorena
+                    return null;       
                 }
                 primljeno += bytesReceived;
             }
