@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using Zajednicko;
@@ -10,24 +11,31 @@ namespace Klijent
     {
         private Socket tcp;
         private Socket udp;
-        private Igra igra;
+        private Igra igra;                       // null dok igra ne počne
+        private IPAddress adresaServera;
+        private EndPoint udpServer;
+        private Unos unos = new Unos();
+        private bool kraj = false;
 
         public void Pokreni()
         {
             string ime = Unesi("Ime: ");
             string korisnickoIme = Unesi("Korisnicko ime: ");
-            IPAddress adresaServera = UnesiAdresuServera();
+            adresaServera = UnesiAdresuServera();
 
             tcp = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             udp = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
 
             try
             {
-                udp.Bind(new IPEndPoint(IPAddress.Any, 0));       
+                udp.Bind(new IPEndPoint(IPAddress.Any, 0));
                 tcp.Connect(new IPEndPoint(adresaServera, TcpPoruke.Port));
 
                 PosaljiPrijavu(ime, korisnickoIme);
-                PrimiParametre();
+
+                tcp.Blocking = false;
+                udp.Blocking = false;
+                Petlja();
             }
             catch (SocketException ex)
             {
@@ -51,21 +59,74 @@ namespace Klijent
             Console.WriteLine("Prijava je poslata. Cekaju se ostali igraci...");
         }
 
-        private void PrimiParametre()
+        // Jedna petlja prati UDP, TCP i tastaturu.
+        private void Petlja()
         {
-            igra = TcpPoruke.Primi<Igra>(tcp);                    
+            while (!kraj)
+            {
+                List<Socket> checkRead = new List<Socket>();
+                checkRead.Add(udp);
+                checkRead.Add(tcp);
 
-            if (igra == null)
+                Socket.Select(checkRead, null, null, 50000);      // čeka najviše 0,05 s
+
+                if (checkRead.Contains(udp)) PrimiUdp();
+                if (checkRead.Contains(tcp)) PrimiTcp();
+
+                string pokusaj = unos.Procitaj();
+                if (pokusaj != null) PosaljiPokusaj(pokusaj);
+            }
+        }
+
+        // Preko TCP-a stižu parametri igre, a kasnije samo prekid veze.
+        private void PrimiTcp()
+        {
+            Igra primljena = null;
+            try
+            {
+                primljena = TcpPoruke.Primi<Igra>(tcp);
+            }
+            catch (SocketException ex)
+            {
+                Console.WriteLine("Greska u vezi sa serverom: " + ex.SocketErrorCode);
+            }
+            if (primljena == null)
             {
                 Console.WriteLine("Server je zatvorio vezu.");
+                kraj = true;
                 return;
             }
+            igra = primljena;
+            udpServer = new IPEndPoint(adresaServera, igra.UdpPort);
+            Prikaz.Pocetak(igra, unos.Otkucano);
+        }
 
-            Console.WriteLine("Igra pocinje!");
-            Console.WriteLine("Rijec: " + new string('_', igra.DuzinaRijeci));
-            Console.WriteLine("Dozvoljeno gresaka: " + igra.BrojDozvoljenihGresaka);
-            Console.WriteLine("Trajanje: " + igra.Trajanje + " s");
-            Console.WriteLine("UDP port servera: " + igra.UdpPort);
+        private void PrimiUdp()
+        {
+            try
+            {
+                EndPoint posiljalac = new IPEndPoint(IPAddress.Any, 0);
+                string[] polja = UdpPoruke.Primi(udp, ref posiljalac);
+                Prikaz.Poruka(polja, unos.Otkucano);
+            }
+            catch (SocketException ex)
+            {
+                Console.WriteLine("Greska pri UDP prijemu: " + ex.SocketErrorCode);
+            }
+        }
+
+        private void PosaljiPokusaj(string pokusaj)
+        {
+            if (igra == null)
+            {
+                Console.WriteLine("Igra jos nije pocela.");
+                return;
+            }
+            if (pokusaj.Trim() != "")
+            {
+                UdpPoruke.Posalji(udp, udpServer, UdpPoruke.Pokusaj, pokusaj.Trim());
+            }
+            Console.Write("> ");
         }
 
         // Ponavlja pitanje dok unos nije ispravan. Znakovi ; i : odvajaju polja u UDP porukama.
@@ -79,6 +140,7 @@ namespace Klijent
             }
             return unos;
         }
+
         private IPAddress UnesiAdresuServera()
         {
             while (true)
