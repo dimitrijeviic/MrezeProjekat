@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using Zajednicko;
@@ -60,11 +61,43 @@ namespace Server
 
                 Console.WriteLine("Prijavljen igrac: " + podaci.KorisnickoIme);
                 IspisiPovezane(partija);
+
+                if (BrojPrijavljenih(partija) == partija.BrojIgraca)
+                {
+                    ZapocniPartiju(partija);
+                }
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Greska pri prijemu: " + ex.Message);
                 IzbaciIgraca(ucesnik, partija);
+            }
+        }
+        // Bira reč i svim igračima šalje parametre igre.
+        private static void ZapocniPartiju(Partija partija)
+        {
+            string putanja = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "reci.txt");
+            string[] reci = File.ReadAllLines(putanja);
+            string rec = reci[new Random().Next(reci.Length)];
+            partija.Logika = new LogikaIgre(rec);
+
+            partija.Parametri.ImePrvog = partija.Igraci[0].Podaci.Ime;
+            partija.Parametri.ImeDrugog = partija.Igraci[1].Podaci.Ime;
+            partija.Parametri.DuzinaRijeci = partija.Logika.Rijec.Length;
+
+            Console.WriteLine("Svi igraci su prijavljeni, igra pocinje.");
+            Console.WriteLine("Rec: " + partija.Logika.Rijec + ", pocetno stanje: " + partija.Logika.Maska);
+
+            foreach (Ucesnik ucesnik in partija.Igraci)
+            {
+                try
+                {
+                    TcpPoruke.Posalji(ucesnik.Tcp, partija.Parametri);
+                }
+                catch (SocketException ex)
+                {
+                    Console.WriteLine("Greska pri slanju parametara: " + ex.Message);
+                }
             }
         }
 
