@@ -11,7 +11,7 @@ namespace Server
     {
         public int BrojIgraca { get; set; }
         public Igra Parametri { get; set; }
-        public LogikaIgre Logika { get; set; }          // null dok igra ne počne
+        public LogikaIgre Logika { get; set; }         
         public Socket Udp { get; set; }
         public List<Ucesnik> Igraci { get; set; } = new List<Ucesnik>();
         public List<EndPoint> Posmatraci { get; set; } = new List<EndPoint>();
@@ -22,10 +22,11 @@ namespace Server
     {
         public Igrac Podaci { get; set; }
         public Socket Tcp { get; set; }
-        public EndPoint UdpAdresa { get; set; }         // IP adresa i port zajedno
+        public EndPoint UdpAdresa { get; set; }       
         public bool Povezan { get; set; }
         public int Greske { get; set; }
         public int TacnaSlova { get; set; }
+        public bool PogodioRijec { get; set; }
         public int BodoviPodrske { get; set; }
     }
 }
