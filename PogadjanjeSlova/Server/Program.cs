@@ -39,7 +39,10 @@ namespace Server
                 checkRead.Add(partija.Udp);
                 foreach (Ucesnik igrac in partija.Igraci)
                 {
-                    checkRead.Add(igrac.Tcp);
+                    if (igrac.Povezan)
+                    {
+                        checkRead.Add(igrac.Tcp);
+                    }
                 }
 
                 Socket.Select(checkRead, null, null, 1000000);

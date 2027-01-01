@@ -101,17 +101,24 @@ namespace Server
             }
         }
 
+        // Pre početka briše igrača, a u toku igre ga samo označi kao nepovezanog.
         private static void IzbaciIgraca(Ucesnik ucesnik, Partija partija)
         {
             ucesnik.Tcp.Close();
-            partija.Igraci.Remove(ucesnik);
+            ucesnik.Povezan = false;
+
+            if (partija.Logika == null)
+            {
+                partija.Igraci.Remove(ucesnik);
+            }
+
             Console.WriteLine("Klijent je prekinuo vezu.");
             IspisiPovezane(partija);
         }
 
         private static int BrojPrijavljenih(Partija partija)
         {
-            return partija.Igraci.FindAll(i => i.Podaci != null).Count;
+            return partija.Igraci.FindAll(i => i.Podaci != null && i.Povezan).Count;
         }
 
         private static void IspisiPovezane(Partija partija)
@@ -119,7 +126,7 @@ namespace Server
             Console.WriteLine("Aktivni igraci (" + BrojPrijavljenih(partija) + "/" + partija.BrojIgraca + "):");
             foreach (Ucesnik ucesnik in partija.Igraci)
             {
-                if (ucesnik.Podaci != null)
+                if (ucesnik.Podaci != null && ucesnik.Povezan)
                 {
                     Console.WriteLine("  " + ucesnik.Podaci.Ime + " (" + ucesnik.Podaci.KorisnickoIme + "), " + ucesnik.UdpAdresa);
                 }
